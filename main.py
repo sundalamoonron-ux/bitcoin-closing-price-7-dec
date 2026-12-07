@@ -1,25 +1,34 @@
 #!/usr/bin/env python3
-"""Bitcoin Closing Price on 7 December.
+"""Bitcoin Closing Price on 7 December -- v3.
 
 Writes one exact BTC close call plus one sentence of concrete reasoning
 to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output).
 
-Call (checked live, CoinGecko 2026-12-06T14:20Z: BTC $46,089,
-24h +7.17%, 24h high $47,139 / low $42,069, vol $55.7B).
-v1's $44,799 call is STALE: it was the 50% retracement of the
-$48,563-$41,034 flush, and price has already blown through it and
-reclaimed the $45,000 breakdown shelf. The ladder now stands at:
-61.8% = $45,687 (reclaimed) -> 78.6% = $46,952 (next rung).
-v2 calls the 78.6% rung, $46,952.
+Why v3 replaces v2: v2 called $46,952, the 78.6% retracement rung of
+the $48,563-$41,034 flush, written 6 Dec 14:20 UTC when BTC was
+$46,089. By 7 Dec ~12:30 WITA price is ~$47,100 -- already through
+v2's target, so v2's "grind to the rung" mechanism is overtaken by
+events. v3 is built on data that did not exist when v2 was written:
+the Binance BTC/USDT daily candle for 7 Dec itself (CoinGlass daily
+candle, updated 2026-12-07 11:48 WITA; Finnhub snapshot $47,284.58
+at 04:28:46 UTC): open $46,428.5, high $47,509.5, low $45,867.6,
+last $47,038.2. The high/low are the day's own printed extremes,
+rounded to whole dollars in the entry.
+
+The call: after a +7% bounce day stalls at the printed high, price
+mean-reverts into the UTC close at the midpoint of today's own range:
+($45,868 + $47,510) / 2 = $46,689. The number is derived exactly
+from the levels the sentence names, and the sentence states what
+would prove it wrong ($47,510 breaking before the close).
 """
 import os
 import sys
 
 ENTRY = (
-    "Bitcoin closes 7 December at $46,952. "
-    "Short-covering plus dip bids grind the bounce to the 78.6% "
-    "retracement of the $48,563-$41,034 flush after price reclaimed "
-    "the 61.8% level at $45,687."
+    "Bitcoin closes 7 December at $46,689. "
+    "After the bounce stalls at today's $47,510 high, price "
+    "mean-reverts to the midpoint of today's $45,868-$47,510 range; "
+    "wrong if $47,510 breaks before the close."
 )
 
 
@@ -29,10 +38,9 @@ def main() -> int:
     # price plus one sentence of reasoning.
     assert 1 <= len(ENTRY) <= 240, "entry length %d outside 1-240" % len(ENTRY)
     assert ENTRY.strip(), "entry is blank"
-    assert ENTRY.count("$") == 4, "expected exactly 4 dollar figures"
-    # Two sentences: one ". " separator and a final period. (The
-    # decimals in 78.6% and 61.8% also contain periods, so a raw
-    # count of "." would be 4, not 2.)
+    assert ENTRY.count("$") == 5, "expected exactly 5 dollar figures"
+    # One sentence break (". ") before the reasoning sentence; the
+    # semicolon clause stays inside that same sentence.
     assert ENTRY.count(". ") == 1, "expected exactly one sentence break"
     assert ENTRY.endswith("."), "entry must end with a period"
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
